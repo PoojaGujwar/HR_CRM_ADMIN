@@ -421,6 +421,7 @@ input, select, textarea, button {
   align-items: center;
   justify-content: center;
   z-index: 50;
+  min-height: 150vh;
 }
 
 .modal-content {
@@ -432,6 +433,7 @@ input, select, textarea, button {
   border: 1px solid var(--border-color);
   overflow: hidden;
   animation: fadeIn 0.2s ease-out forwards;
+  min-height: 100vh;
 }
 
 .modal-header {

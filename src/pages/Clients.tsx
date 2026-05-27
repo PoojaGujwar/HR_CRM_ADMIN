@@ -7,9 +7,13 @@ const mockClients = [
   { id: 2, name: 'Global Finance', companyType: 'Finance', state: 'New York', city: 'New York', contact: 'sarah@globalfin.com' },
 ];
 
+type country ={id:Number,name:String}
+
 const Clients: React.FC = () => {
   const [clients,setClients] = useState(mockClients);
   const [searchTerm, setSearchTerm] = useState('');
+  const [country,setCountry] = useState<country[]>([]);
+  const [state, setState] = useState([])
   const [showModal, setShowModal] = useState(false);
   const [editingClient, setEditingClient] = useState<any>(null);
   const [formData, setFormData] = useState({name:"",contact:"",state:"",city:"",companyType:""})
@@ -18,7 +22,18 @@ const Clients: React.FC = () => {
   useEffect(()=>{
     (async()=>{
       let c = await axios.get("http://localhost:4001/client")
-      console.log(c)
+      let country = await axios.get("http://localhost:4001/countries")
+      console.log(country.data)
+
+      if(country.status === 202){
+      setCountry(country.data);
+      }
+
+      //state
+      // let s = await axios.get("http://localhost:4001/states")
+      // console.log(s)
+
+      // console.log(c)
       if(c.status){
         setClients(c.data)
       }
@@ -37,7 +52,7 @@ const Clients: React.FC = () => {
 const filteredClients =clients.filter(c=>
     c.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
-  const getData =(e:React.ChangeEvent<HTMLSelectElement | HTMLInputElement>)=>{
+  const getData =(e:React.ChangeEvent<HTMLSelectElement | HTMLInputElement | HTMLTextAreaElement>)=>{
     const {name,value} = e.currentTarget;
     setFormData((prev)=>({...prev,[name]:value}))
     setErrors((prev)=>({...prev,[name]:""}))
@@ -92,10 +107,13 @@ const handleSubmit =async(e:React.FormEvent)=>{
             : c
         ))
     }
+     setFormData({name:"",contact:"",state:"",city:"",companyType:""})
     setShowModal(false)
   }else{
   const res = await axios.post("http://localhost:4001/client",formData)
-  if(res.status === 200){
+  console.log(res)
+  if(res.status === 201){
+    console.log(res.data)
     setClients((prev)=>[...prev,res.data])
   }
   setShowModal(false)
@@ -111,7 +129,8 @@ const handleDelete =async(id:number)=>{
   const confirmDelete = window.confirm("Are you sure you want to delete this employee?");
   if(!confirmDelete) return
 try {
-  const res = await axios.delete(`http://localhost:4001/employee/${id}`)
+  const res = await axios.delete(`http://localhost:4001/client/${id}`)
+  console.log(res)
   if(res.status === 200){
     setClients((prev)=>prev.filter((val)=>val.id !== id))
   }
@@ -193,8 +212,8 @@ try {
             <form onSubmit={(e) => handleSubmit(e)}>
               <div className="modal-body">
                 <div className="input-group">
-                  <label>Client Name</label>
-                  <input type="text" name='name' className="input-field" required value={formData?.name} onChange={getData}/>
+                  <label>Company Name</label>
+                  <input type="text" name='companyname' className="input-field" required value={formData?.name} onChange={getData}/>
                   {errors.name && <span style={{color:"red"}}>{errors.name}</span>}
                 </div>
                 <div className="input-group">
@@ -202,7 +221,42 @@ try {
                   <input type="text" name="companyType" className="input-field" required value={formData?.companyType} onChange={getData} />
                   {errors.companyType && <span style={{color:"red"}}>{errors.companyType}</span>}
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="input-group">
+                  <label>Client Name</label>
+                  <input type="text" name='name' className="input-field" required value={formData?.name} onChange={getData}/>
+                  {errors.name && <span style={{color:"red"}}>{errors.name}</span>}
+                </div>
+                <div className="input-group">
+                  <label>Email</label>
+                  <input type="email" name="email" className="input-field" required value={formData?.companyType} onChange={getData} />
+                  {errors.companyType && <span style={{color:"red"}}>{errors.companyType}</span>}
+                </div>
+                 <div className="input-group">
+                  <label>Contact Details</label>
+                  <input type="text" name="contact" className="input-field" required value={formData?.contact} onChange={getData}/>
+                  {errors.contact && <span style={{color:"red"}}>{errors.contact}</span>}
+                </div>
+                <div className="input-group">
+                  <label>Website</label>
+                  <input type="text" name="website" className="input-field" required value={formData?.companyType} onChange={getData} />
+                  {errors.companyType && <span style={{color:"red"}}>{errors.companyType}</span>}
+                </div>
+                <div className="input-group">
+                  <label>Company address</label>
+                  <textarea name="companyAddress" className="input-field" required value={formData?.companyType} onChange={getData} ></textarea>
+                  {errors.companyType && <span style={{color:"red"}}>{errors.companyType}</span>}
+                </div>
+                
+                {/* <div className="input-group">
+                  <label>Country</label>
+                  <select className="input-field"  onChange={getData} name='country'>
+                    <option>select country</option>
+                    {country && country.map((c,i)=><option value={Number(c.id)}>{c.name}</option>)}
+                  </select>
+                  <input type="text" name="companyType" className="input-field" required value={formData?.companyType} onChange={getData} />
+                  {errors.companyType && <span style={{color:"red"}}>{errors.companyType}</span>}
+                </div> */}
+                <div className="grid grid-cols">
                   <div className="input-group">
                     <label>State</label>
                     <input type="text" name="state" className="input-field" required value={formData?.state} onChange={getData} />
@@ -214,11 +268,7 @@ try {
                     {errors.city && <span style={{color:"red"}}>{errors.city}</span>}
                   </div>
                 </div>
-                <div className="input-group">
-                  <label>Contact Details</label>
-                  <input type="text" name="contact" className="input-field" required value={formData?.contact} onChange={getData}/>
-                  {errors.contact && <span style={{color:"red"}}>{errors.contact}</span>}
-                </div>
+               
               </div>
               <div className="modal-footer">
                 <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancel</button>

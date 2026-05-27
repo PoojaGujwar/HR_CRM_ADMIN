@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { use } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { 
   Users, 
@@ -16,7 +16,8 @@ const DashboardLayout: React.FC = () => {
   const handleLogout = () => {
     navigate('/login');
   };
-
+     const user = localStorage.getItem("user")
+     console.log(user,"HERE")
   const navItems = [
     { path: '/employees', label: 'Employee', icon: <Users size={20} /> },
     { path: '/clients', label: 'Client', icon: <Building2 size={20} /> },

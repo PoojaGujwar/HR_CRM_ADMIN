@@ -14,6 +14,9 @@ import JobDescriptions from './pages/JobDescriptions';
 import Candidates from './pages/Candidates';
 import Reports from './pages/Reports';
 import Register from './pages/Register';
+import ResetPassword from './pages/ResetPassword';
+import EmployeeDashboard from './pages/EMP/EmployeeDashboard';
+import Dashboard from './pages/EMP/Dashboard';
 
 function App() {
   return (
@@ -24,6 +27,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/register" element={<Register/>}/>
+          <Route path="/reset-password" element={<ResetPassword/>}/>
         </Route>
 
         {/* Dashboard Routes */}
@@ -36,9 +40,12 @@ function App() {
           <Route path="candidates" element={<Candidates />} />
           <Route path="reports" element={<Reports />} />
         </Route>
-        
+       
+        <Route path="/emp" element={<Dashboard/>}>
+           <Route path='dashboard' element={<EmployeeDashboard/>}/>
+        </Route>
         {/* Fallback */}
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        {/* <Route path="*" element={<Navigate to="/login" replace />} /> */}
       </Routes>
     </BrowserRouter>
   );

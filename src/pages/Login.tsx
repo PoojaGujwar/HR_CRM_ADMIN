@@ -7,13 +7,16 @@ const Login: React.FC = () => {
   const navigate = useNavigate();
  const [formData, setFormData] = useState({ email: "", password: "" });
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false)
 
    const getData = (e:React.ChangeEvent<HTMLInputElement>) => {
       const { name, value } = e.target;
       console.log(name, value);
       setFormData((prev) => ({ ...prev, [name]: value }));
+      setMessage("")
     };
     const handleLogin = async(e:React.FormEvent) => {
+      setLoading(true)
       e.preventDefault();
       if (formData.email === "" || formData.password === "") {
         setMessage("Please enter all fields");
@@ -23,13 +26,25 @@ const Login: React.FC = () => {
         console.log(res)
         if (res.status) {
           if(res.data.userInfo.role === 'admin'){
-            navigate("/employees")
+            localStorage.setItem("token",res.data.token)
+            localStorage.setItem("user",JSON.stringify(res.data.userInfo))
+            setTimeout(()=>{
+              setLoading(false)
+              navigate(`/employees`)
+            },3000)
           }else{
-            navigate("/usersHome")
+            localStorage.setItem("user",JSON.stringify(res.data.userInfo))
+            navigate("/emp/dashboard");
           }
         }
-      } catch (err:unknown) {
-        console.log(err)
+      }
+       catch (error) {
+        // if(error instanceof Error ){
+        //   console.log(error)
+        // }
+        if (axios.isAxiosError(error)) {
+           setMessage(error.response?.data?.message)
+         }
     //      if (err.response) {
     //   // server responded with error status
     //   setMessage(err.response.data.message);
@@ -44,16 +59,12 @@ const Login: React.FC = () => {
       }
     };
 
-  // const handleLogin = (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   navigate('/employees');
-  // };
 
   return (
     <div>
       <h2 className="text-center mb-6">Sign in to your account</h2>
+      {message && <span style={{display:"flex",justifyContent:"center",marginBottom:"10px",color:"red"}}>{message}</span>}
       <form onSubmit={handleLogin}>
-        {message && <p>{message}</p>}
         <div className="input-group">
 
           <label>Email Address</label>
@@ -74,7 +85,7 @@ const Login: React.FC = () => {
             </a>
          
         </div>
-        <button type="submit" className="btn btn-primary w-full">Sign In</button>
+        <button type="submit" className="btn btn-primary w-full">{loading?"Loading...":"Sign In"}</button>
         
       </form>
     </div>

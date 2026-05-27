@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Edit2, Trash2, ExternalLink } from 'lucide-react';
+import { Plus, Edit2, Trash2, ExternalLink, Truck } from 'lucide-react';
 import axios from 'axios';
 
 const mockCandidates = [
@@ -10,6 +10,10 @@ const mockCandidates = [
 
 const Candidates: React.FC = () => {
   const [candidates,setCandidate] = useState(mockCandidates);
+  const [showModal, setShowModal] = useState(false)
+  const [formData, setFormData] = useState({name:"",email:"",contact:"",jobDes:"",status:""})
+  // const [errors, setErrors] = useState(null)
+  const [editingCandidate, setEditingCandidate] = useState<any>(null)
   
 
   useEffect(()=>{
@@ -23,12 +27,67 @@ const Candidates: React.FC = () => {
       }
     })()
   },[])
+  useEffect(()=>{
+    if(editingCandidate){
+    setFormData(editingCandidate)}
+    else{
+setFormData({
+      name: "",
+      email: "",
+      contact: "",
+      jobDes: "",
+      status: ""
+    })
+    }
+   
+  } ,
+    [editingCandidate])
+  const getData =(e:React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>)=>{
+     const {name,value} = e.currentTarget;
+    setFormData((prev)=>({...prev,[name]:value}))
 
-  const validateForm =()=>{}
-  const handleSubmit =(e:React.FormEvent)=>{
+  }
+
+  const handleSubmit =async(e:React.FormEvent)=>{
     e.preventDefault()
-    let isValid = validateForm()
-    console.log(isValid)
+
+    if(formData.name !=="" && formData.email!==""){
+      try {
+        if(editingCandidate){
+          const res = await axios.put(`http://localhost:4001/candidate/${editingCandidate.id}`,formData)
+          console.log(res)
+          setCandidate((prev)=>
+            prev.map((val)=>val.id === editingCandidate.id?res.data:val)
+          )
+          setShowModal(false)
+          setFormData({name:"",email:"",contact:"",jobDes:"",status:""})
+        }else{
+          const res = await axios.post("http://localhost:4001/candidate",formData)
+          console.log(res.data)
+          if(res.status === 201){
+          setCandidate((prev)=>([...prev,res.data]))
+          }
+          setFormData({name:"",email:"",contact:"",jobDes:"",status:""})
+        }
+         setShowModal(false)
+      } catch (error) {
+        console.log(error)
+      }
+     
+    }
+   
+  }
+  const handleDelete =async(id:number)=>{
+    const confirm = window.confirm("Are you sure you want to delete candidate information?")
+    if(!confirm) return;
+    try {
+      const res = await axios.delete(`http://localhost:4001/candidate/${id}`)
+      console.log(res)
+      setCandidate((prev)=>prev.filter((val)=>val.id !== id))
+    } catch (error) {
+      console.log(error)
+
+    }
   }
 
   return (
@@ -38,7 +97,7 @@ const Candidates: React.FC = () => {
           <h2>Candidate Management</h2>
           <p>Track candidates and their statuses</p>
         </div>
-        <button className="btn btn-primary" type='submit' onSubmit={handleSubmit}>
+        <button className="btn btn-primary" type='submit' onClick={()=>setShowModal(true)}>
           <Plus size={18} /> Add Candidate
         </button>
       </div>
@@ -78,10 +137,10 @@ const Candidates: React.FC = () => {
                   </td>
                   <td className="text-right">
                     <div className="flex justify-end gap-2">
-                      <button className="btn btn-secondary btn-sm" style={{ padding: '0.4rem' }}>
+                      <button className="btn btn-secondary btn-sm" style={{ padding: '0.4rem' }} onClick={()=>{setShowModal(true), setEditingCandidate(c)}}>
                         <Edit2 size={16} />
                       </button>
-                      <button className="btn btn-danger btn-sm" style={{ padding: '0.4rem' }}>
+                      <button className="btn btn-danger btn-sm" style={{ padding: '0.4rem' }} onClick={()=>handleDelete(c.id)}>
                         <Trash2 size={16} />
                       </button>
                     </div>
@@ -92,6 +151,59 @@ const Candidates: React.FC = () => {
           </table>
         </div>
       </div>
+        {showModal && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h3>{editingCandidate ? 'Edit Client' : 'Add New Client'}</h3>
+              <button className="modal-close" onClick={() => setShowModal(false)}>✕</button>
+            </div>
+            <form onSubmit={(e) => handleSubmit(e)}>
+              <div className="modal-body">
+                <div className="input-group">
+                  <label>Candidate Name</label>
+                  <input type="text" name='name' className="input-field" required value={formData?.name} onChange={getData}/>
+    
+                </div>
+                <div className="input-group">
+                  <label>Email</label>
+                  <input type="email" name="email" className="input-field" required value={formData?.email} onChange={getData} />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="input-group">
+                    <label>Contact</label>
+                    <input type="text" name="contact" className="input-field" required value={formData?.contact} onChange={getData} />
+                  </div>
+                  <div className="input-group">
+                    <label>Status</label>
+                    {/* <input type="text" name='status' className="input-field" required value={formData?.status} onChange={getData}/> */}
+                    <select className="input-field" required name="status" value={formData?.status} onChange={getData}>
+                      <option value="">Select status</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Completed">Completed</option>
+                      <option value="Incomplete">Incomplete</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="input-group">
+                  <label>Job Description</label>
+                  <textarea name="jobDes" className="input-field" required  value={formData?.jobDes} onChange={getData}></textarea>
+                 
+                </div>
+                 <div className="input-group">
+                  <label>Apply Date</label>
+                   <input type="date" name="date" className="input-field" required value={formData?.contact} onChange={getData} />
+                 
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancel</button>
+                <button type="submit" className="btn btn-primary">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

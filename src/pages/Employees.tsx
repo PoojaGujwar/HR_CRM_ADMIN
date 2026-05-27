@@ -9,6 +9,8 @@ const mockEmployees = [
     email: "alice@example.com",
     role: "HR Manager",
     status: "Active",
+    contact:"",
+    joiningDate:""
   },
   {
     id: 2,
@@ -26,12 +28,16 @@ const mockEmployees = [
   },
 ];
 
+
 const Employees: React.FC = () => {
   const [empFormData, setEmpFormData] = useState({
     name: "",
     email: "",
+    password:"",
+    contact:"",
     role: "",
     status: "Inactive",
+    joiningDate:""
   });
   const [employees, setEmployee] = useState(mockEmployees);
   const [searchTerm, setSearchTerm] = useState("");
@@ -41,14 +47,17 @@ const Employees: React.FC = () => {
   const [errors, setErrors] = useState({
     name: "",
     email: "",
+    password:"",
+    contact:"",
     role: "",
     status: "",
+    joiningDate:""
   });
 
   const filteredEmployees = employees.filter(
     (emp) =>
-      emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      emp.email.toLowerCase().includes(searchTerm.toLowerCase()),
+      emp?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      emp?.email?.toLowerCase().includes(searchTerm.toLowerCase()),
   );
   //fetch data
   useEffect(() => {
@@ -81,8 +90,11 @@ const Employees: React.FC = () => {
     let newErrors = {
       name: "",
       email: "",
+      password:"",
+      contact:"",
       role: "",
       status: "",
+      joiningDate:""
     };
     let isValid = true;
     if (!empFormData.name) {
@@ -124,24 +136,36 @@ const Employees: React.FC = () => {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
+    console.log("Form submiited",empFormData)
     e.preventDefault();
    const isValid = validateForm();
     if (!isValid) return;
    try{
     setLoading(true);
     if(editingEmployee){
+      console.log(editingEmployee)
        const res = await axios.put(
       `http://localhost:4001/employee/${editingEmployee.id}`,
       empFormData,
     )
-    console.log(res.data.data)
+    console.log(res.data,editingEmployee)
+
      setEmployee((prev) =>
         prev.map((emp) =>
           emp.id === editingEmployee.id
-            ? res.data.data
+            ? res.data
             : emp
         )
       );
+      setEmpFormData({
+      name: '',
+      email: '',
+      password:'',
+      contact:'',
+      role: 'Recruiter',
+      status: 'Active',
+      joiningDate:""
+    });
 
       alert('Employee updated successfully');
       setShowModal(false);
@@ -150,21 +174,25 @@ const Employees: React.FC = () => {
           "http://localhost:4001/employee",
           empFormData,
         );
+        console.log(res)
+        if(res.status === 201){
         setEmployee((pre)=>[...pre,res.data])
-        alert('Employee added successfully');
-         setEmpFormData({
+        }
+       setEmpFormData({
       name: '',
       email: '',
+      password:"",
+      contact:'',
       role: 'Recruiter',
       status: 'Active',
+      joiningDate:""
     });
     setEditingEmployee(null);
     setShowModal(false)
   }
 
    }catch(error){
-console.log(error);
-
+   console.log(error);
     alert('Something went wrong');
    }
    finally{
@@ -244,6 +272,8 @@ console.log(error);
                 <th>Email</th>
                 <th>Role</th>
                 <th>Status</th>
+                <th>Contact</th>
+                <th>Date</th>
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
@@ -260,6 +290,13 @@ console.log(error);
                       {emp.status}
                     </span>
                   </td>
+                 
+                  <td> {emp.contact}</td>
+                  <td>
+                   {emp.joiningDate? new Date(emp.joiningDate).toLocaleDateString("en-GB"):"-"}
+                   </td>
+                 
+                   {/* <td>{emp.joiningDate}</td> */}
                   <td className="text-right">
                     <div className="flex justify-end gap-2">
                       <button
@@ -340,6 +377,30 @@ console.log(error);
                   />
                   {errors.email && (<small style={{color:"red"}}>{errors.email}</small>)}
                 </div>
+                 <div className="input-group">
+                  <label>Password</label>
+                  <input
+                    type="password"
+                    className="input-field"
+                    required
+                    value={empFormData?.password}
+                    name="password"
+                    onChange={(e) => getData(e)}
+                  />
+                  {/* {errors.email && (<small style={{color:"red"}}>{errors.password}</small>)} */}
+                </div>
+                 <div className="input-group">
+                  <label>Contact</label>
+                  <input
+                    type="text"
+                    className="input-field"
+                    required
+                    value={empFormData?.contact}
+                    name="contact"
+                    onChange={(e) => getData(e)}
+                  />
+                  {/* {errors.email && (<small style={{color:"red"}}>{errors.}</small>)} */}
+                </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="input-group">
                     <label>Role</label>
@@ -352,7 +413,6 @@ console.log(error);
                     >
                       <option value="HR Manager">HR Manager</option>
                       <option value="Recruiter">Recruiter</option>
-                      <option value="Admin">Admin</option>
                     </select>
                   </div>
                   <div className="input-group">
@@ -368,6 +428,18 @@ console.log(error);
                       <option value="Inactive">Inactive</option>
                     </select>
                   </div>
+                </div>
+                 <div className="input-group">
+                  <label>Joining Date</label>
+                  <input
+                    type="Date"
+                    className="input-field"
+                    required
+                    value={empFormData?.joiningDate}
+                    name="joiningDate"
+                    onChange={(e) => getData(e)}
+                  />
+                  {/* {errors.email && (<small style={{color:"red"}}>{errors.}</small>)} */}
                 </div>
               </div>
               <div className="modal-footer">
