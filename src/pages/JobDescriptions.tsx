@@ -21,6 +21,7 @@ const JobDescriptions: React.FC = () => {
 type Employee = {
   id: number;
   name: string;
+  isDelete:Boolean;
 }
   const [jds,setJobs] = useState(mockJDs);
   const [cName,setCName] = useState<Client[]>([])
@@ -163,9 +164,9 @@ setFormData(editingJD)
                   <label>Assign Employee</label>
                   <select className="input-field" required name="employee" value={formData?.employee || ''} onChange={getInput}>
                     <option value="" disabled>Select Employee</option>
-                    {eName ? eName.map((ename)=>(
+                    {eName?.filter((v)=>!v.isDelete).map((ename)=>(
                      <option value={ename.id}>{ename.name}</option>
-                    )):""
+                    ))
                   }
                   </select>
                 </div>

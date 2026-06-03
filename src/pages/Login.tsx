@@ -32,12 +32,16 @@ const Login: React.FC = () => {
               setLoading(false)
               navigate(`/employees`)
             },3000)
-          }else{
-            localStorage.setItem("user",JSON.stringify(res.data.userInfo))
-            navigate("/emp/dashboard");
+          }
+            else {
+  localStorage.setItem("token", res.data.token);
+  localStorage.setItem("user", JSON.stringify(res.data.userInfo));
+  navigate("/empCandidate");
+}
+    
           }
         }
-      }
+      
        catch (error) {
         // if(error instanceof Error ){
         //   console.log(error)

@@ -15,8 +15,10 @@ import Candidates from './pages/Candidates';
 import Reports from './pages/Reports';
 import Register from './pages/Register';
 import ResetPassword from './pages/ResetPassword';
-import EmployeeDashboard from './pages/EMP/EmployeeDashboard';
-import Dashboard from './pages/EMP/Dashboard';
+import ProtectedRoute from './pages/ProtectedRoute';
+import EmployeeLayout from './layouts/EmployeeLayout';
+import ResumeScanner from './pages/EMP/ResumeScanner';
+import Candidate from './pages/EMP/Candidate';
 
 function App() {
   return (
@@ -31,21 +33,22 @@ function App() {
         </Route>
 
         {/* Dashboard Routes */}
-        <Route path="/" element={<DashboardLayout />}>
-          <Route index element={<Navigate to="/employees" replace />} />
+        <Route path="/" element={
+          <ProtectedRoute>
+                 <DashboardLayout />
+         </ProtectedRoute>
+        }
+         >
+          <Route index element={<Navigate to="/login" replace />} />
           <Route path="profile" element={<Profile />} />
           <Route path="employees" element={<Employees />} />
           <Route path="clients" element={<Clients />} />
           <Route path="job-descriptions" element={<JobDescriptions />} />
           <Route path="candidates" element={<Candidates />} />
           <Route path="reports" element={<Reports />} />
+           <Route path='empCandidate' element={<Candidate/>}/>
+           <Route path="/scanner"  element={<ResumeScanner/>}/>
         </Route>
-       
-        <Route path="/emp" element={<Dashboard/>}>
-           <Route path='dashboard' element={<EmployeeDashboard/>}/>
-        </Route>
-        {/* Fallback */}
-        {/* <Route path="*" element={<Navigate to="/login" replace />} /> */}
       </Routes>
     </BrowserRouter>
   );

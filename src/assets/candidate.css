@@ -1,0 +1,74 @@
+.candidate-card {
+  background:white;
+  color: #222;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.candidate-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+
+.candidate-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+.candidate-header h5 {
+  margin: 0;
+  font-weight: 600;
+  color: #222;
+}
+
+.candidate-header p {
+  margin: 4px 0 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.status-badge {
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.selected {
+  background: #d4edda;
+  color: #222;
+}
+
+.rejected {
+  background: #f8d7da;
+  color: #dc3545;
+}
+
+.hold {
+  background: #fff3cd;
+  color: #fd7e14;
+}
+
+.status-section {
+  display: flex;
+  gap: 25px;
+  margin-bottom: 18px;
+}
+
+.status-section label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.update-btn {
+  border-radius: 10px;
+  padding: 8px 20px;
+}

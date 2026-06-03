@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Filter, Download } from 'lucide-react';
+import axios from 'axios';
 
 const mockReports = [
   { id: 1, employee: 'Alice Smith', date: '2026-05-06', tasksCompleted: 5, status: 'Completed', hoursLogged: 8 },
@@ -15,6 +16,14 @@ const Reports: React.FC = () => {
     return (dateFilter === '' || r.date === dateFilter) &&
            (statusFilter === '' || r.status === statusFilter);
   });
+
+  useEffect(()=>{
+    (async()=>{
+      const data = await axios.get("http://localhost:4001/employee")
+      const data1 = await axios.get("http://localhost:4001/employee")
+      console.log(data)
+    })()
+  },[])
 
   return (
     <div>

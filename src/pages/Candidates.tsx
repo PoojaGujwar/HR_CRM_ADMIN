@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Edit2, Trash2, ExternalLink, Truck } from 'lucide-react';
+import { Plus, Edit2, Trash2, ExternalLink } from 'lucide-react';
 import axios from 'axios';
 
 const mockCandidates = [
@@ -11,7 +11,7 @@ const mockCandidates = [
 const Candidates: React.FC = () => {
   const [candidates,setCandidate] = useState(mockCandidates);
   const [showModal, setShowModal] = useState(false)
-  const [formData, setFormData] = useState({name:"",email:"",contact:"",jobDes:"",status:""})
+  const [formData, setFormData] = useState({name:"",email:"",contact:"",jobDes:"",status:"",date:""})
   // const [errors, setErrors] = useState(null)
   const [editingCandidate, setEditingCandidate] = useState<any>(null)
   
@@ -36,7 +36,8 @@ setFormData({
       email: "",
       contact: "",
       jobDes: "",
-      status: ""
+      status: "",
+      date:""
     })
     }
    
@@ -60,14 +61,14 @@ setFormData({
             prev.map((val)=>val.id === editingCandidate.id?res.data:val)
           )
           setShowModal(false)
-          setFormData({name:"",email:"",contact:"",jobDes:"",status:""})
+          setFormData({name:"",email:"",contact:"",jobDes:"",status:"",date:""})
         }else{
           const res = await axios.post("http://localhost:4001/candidate",formData)
           console.log(res.data)
           if(res.status === 201){
           setCandidate((prev)=>([...prev,res.data]))
           }
-          setFormData({name:"",email:"",contact:"",jobDes:"",status:""})
+          setFormData({name:"",email:"",contact:"",jobDes:"",status:"",date:""})
         }
          setShowModal(false)
       } catch (error) {
@@ -180,8 +181,8 @@ setFormData({
                     <select className="input-field" required name="status" value={formData?.status} onChange={getData}>
                       <option value="">Select status</option>
                       <option value="Pending">Pending</option>
-                      <option value="Completed">Completed</option>
-                      <option value="Incomplete">Incomplete</option>
+                      <option value="Completed">Rejected</option>
+                      <option value="Incomplete">Selected</option>
                     </select>
                   </div>
                 </div>
@@ -192,8 +193,7 @@ setFormData({
                 </div>
                  <div className="input-group">
                   <label>Apply Date</label>
-                   <input type="date" name="date" className="input-field" required value={formData?.contact} onChange={getData} />
-                 
+                   <input type="date" name="date" className="input-field" required value={formData?.date} onChange={getData} />
                 </div>
               </div>
               <div className="modal-footer">
